@@ -7,7 +7,7 @@
 
   # inc/, cache/ ve config dosyalarına doğrudan erişimi engelle
   RewriteRule ^(inc|cache|kayitlar)(/|$) - [F,L]
-  RewriteRule ^config\.php$ - [F,L]
+  RewriteRule ^config(\.local|\.local\.example)?\.php$ - [F,L]
   RewriteRule ^(README\.md|\.git) - [F,L]
 
   # Kısa adresler: /kurallar (sondaki / kaldırılır)

@@ -1718,3 +1718,11 @@ fieldset.reg-card { min-inline-size: 0; }
 .adm-detail-status { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .adm-note { display: grid; gap: 10px; justify-items: start; }
 .adm-note .reg-field { width: 100%; }
+.adm-flash.is-error { background: rgba(229, 56, 59, .1); border-color: rgba(229, 56, 59, .4); color: var(--red); }
+.adm-mail { padding: 14px 20px; margin-bottom: 18px; }
+.adm-mail summary { cursor: pointer; font-size: .92rem; }
+.adm-mail code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: .85em; }
+.adm-testmail { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.adm-testmail input { flex: 1 1 260px; font: inherit; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); }
+.adm-ok { color: var(--green); }
+.adm-fail { color: var(--red); }

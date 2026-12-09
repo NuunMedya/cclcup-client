@@ -49,19 +49,29 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         ];
         $stored = reg_store($record);
         $notified = false;
+        $record['mail'] = [];
         if (!empty($rc['notify_email'])) {
             $notified = reg_send_mail((string) $rc['notify_email'], 'Yeni CCL CUP kaydı: ' . $data['company'] . ' (' . $record['reference'] . ')',
                 reg_mail_body($record, false), $data['contact_email']);
+            $record['mail']['admin'] = ['ok' => $notified, 'to' => (string) $rc['notify_email'], 'error' => ccl_mail_error()];
         }
         if ($stored || $notified) {
-            reg_send_mail($data['contact_email'], 'CCL CUP kayıt başvurunuz alındı (' . $record['reference'] . ')',
+            $applicantOk = reg_send_mail($data['contact_email'], 'CCL CUP kayıt başvurunuz alındı (' . $record['reference'] . ')',
                 reg_mail_body($record, true), filter_var((string) ($rc['notify_email'] ?? ''), FILTER_VALIDATE_EMAIL) ? (string) $rc['notify_email'] : '');
+            $record['mail']['applicant'] = ['ok' => $applicantOk, 'to' => $data['contact_email'], 'error' => ccl_mail_error()];
+            if ($stored) {
+                reg_save($record);
+            }
+            if (!$notified || !$applicantOk) {
+                error_log('CCL CUP kayıt ' . $record['reference'] . ': e-posta gönderilemedi: ' . ccl_mail_error());
+            }
             $_SESSION['reg_last'] = time();
             $_SESSION['reg_done'] = [
                 'reference' => $record['reference'],
                 'company' => $data['company'],
                 'contact_name' => $data['contact_name'],
                 'contact_email' => $data['contact_email'],
+                'mail_ok' => $applicantOk,
                 'pricing' => $pricing,
             ];
             $_SESSION['reg_csrf'] = bin2hex(random_bytes(16));
@@ -132,7 +142,9 @@ $steps = [1 => 'Şirket & Yetkili', 2 => 'Kurallar', 3 => 'Fatura', 4 => 'Ödeme
   <div class="reg-card reg-done">
     <div class="reg-done-icon" aria-hidden="true">✓</div>
     <h2>Teşekkürler, <?= e($done['contact_name']) ?></h2>
-    <p><b><?= e($done['company']) ?></b> adına kayıt başvurunuz bize ulaştı. Başvuru özeti <b><?= e($done['contact_email']) ?></b> adresine gönderildi.</p>
+    <p><b><?= e($done['company']) ?></b> adına kayıt başvurunuz bize ulaştı.
+      <?php if (!empty($done['mail_ok'])): ?>Başvuru özeti <b><?= e($done['contact_email']) ?></b> adresine gönderildi.
+      <?php else: ?>Lütfen kayıt numaranızı not alın; ödeme açıklamasına yazmanız gerekecek.<?php endif; ?></p>
     <div class="reg-ref"><span>Kayıt numaranız</span><b><?= e($done['reference']) ?></b></div>
 
     <div class="reg-pay-grid">
