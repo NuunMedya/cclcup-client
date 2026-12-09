@@ -312,4 +312,146 @@
       a.addEventListener('click', function (e) { e.preventDefault(); open(i); });
     });
   });
+  // Kayıt formu: adım adım ilerleme, canlı ücret hesabı, özet
+  var regForm = document.querySelector('[data-reg-form]');
+  if (regForm) {
+    var regSteps = Array.prototype.slice.call(regForm.querySelectorAll('[data-step]'));
+    var regNav = document.querySelector('[data-reg-nav]');
+    var regNavBtns = regNav ? Array.prototype.slice.call(regNav.querySelectorAll('[data-goto]')) : [];
+    var regCurrent = 1;
+    var regMax = parseInt(regForm.getAttribute('data-start'), 10) || 1;
+
+    var stepValid = function (n, report) {
+      var fields = regSteps[n - 1].querySelectorAll('input, select, textarea');
+      for (var i = 0; i < fields.length; i++) {
+        var f = fields[i];
+        if (f.name === 'website') continue;
+        if (!f.checkValidity()) {
+          if (report) {
+            (f.closest('.reg-check') || f).classList.add('is-invalid');
+            f.reportValidity();
+            f.focus();
+          }
+          return false;
+        }
+      }
+      return true;
+    };
+    var showStep = function (n) {
+      regCurrent = n;
+      if (n > regMax) regMax = n;
+      regSteps.forEach(function (s, i) { s.hidden = i + 1 !== n; });
+      regNavBtns.forEach(function (b, i) {
+        var li = b.parentNode;
+        li.classList.toggle('is-current', i + 1 === n);
+        li.classList.toggle('is-done', i + 1 < n || (i + 1 <= regMax && i + 1 !== n && stepValid(i + 1, false)));
+        b.disabled = i + 1 > regMax;
+        if (i + 1 === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      if (n === regSteps.length) buildReview();
+    };
+    var go = function (n) {
+      showStep(n);
+      var top = (regNav || regForm).getBoundingClientRect().top + window.pageYOffset - 84;
+      if (window.pageYOffset > top) window.scrollTo(0, top);
+      var first = regSteps[n - 1].querySelector('input:not([type=hidden]), select, textarea');
+      if (first && !('ontouchstart' in window)) first.focus({ preventScroll: true });
+    };
+
+    regForm.addEventListener('input', function (e) {
+      var t = e.target;
+      t.classList.remove('is-invalid');
+      t.removeAttribute('aria-invalid');
+      t.dataset.touched = '1';
+      var c = t.closest('.reg-check');
+      if (c) c.classList.remove('is-invalid', 'has-error');
+      var errEl = document.getElementById('err-' + t.name);
+      if (errEl) errEl.hidden = true;
+    });
+    regForm.querySelectorAll('[data-next]').forEach(function (b) {
+      b.addEventListener('click', function () { if (stepValid(regCurrent, true)) go(regCurrent + 1); });
+    });
+    regForm.querySelectorAll('[data-prev]').forEach(function (b) {
+      b.addEventListener('click', function () { go(regCurrent - 1); });
+    });
+    regNavBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var n = parseInt(b.getAttribute('data-goto'), 10);
+        if (n > regCurrent) { for (var i = regCurrent; i < n; i++) if (!stepValid(i, true)) { go(i); return; } }
+        go(n);
+      });
+    });
+    regForm.addEventListener('submit', function (e) {
+      for (var i = 1; i <= regSteps.length; i++) {
+        if (!stepValid(i, false)) { e.preventDefault(); go(i); stepValid(i, true); return; }
+      }
+      var btn = regForm.querySelector('[type=submit]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Gönderiliyor…'; }
+    });
+
+    // Ücret
+    var price = parseFloat(regForm.getAttribute('data-price')) || 0;
+    var disc = parseFloat(regForm.getAttribute('data-discount')) || 0;
+    var vatRate = parseFloat(regForm.getAttribute('data-vat')) || 0;
+    var countWrap = regForm.querySelector('[data-team-count]');
+    var countSel = regForm.querySelector('select[name=team_count]');
+    var money = function (v) {
+      v = Math.round(v * 100) / 100;
+      return v.toLocaleString('tr-TR', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' TL';
+    };
+    var teams = function () {
+      var multi = regForm.querySelector('input[name=participation][value=multi]');
+      return multi && multi.checked ? parseInt(countSel.value, 10) || 2 : 1;
+    };
+    var setText = function (sel, text) { var el = regForm.querySelector(sel); if (el) el.textContent = text; };
+    var updatePrice = function () {
+      var t = teams();
+      if (countWrap) countWrap.hidden = t === 1 && !regForm.querySelector('input[name=participation][value=multi]').checked;
+      var unitDisc = Math.round(price * disc) / 100;
+      var sub = (price - unitDisc) * t;
+      var vat = Math.round(sub * vatRate) / 100;
+      setText('[data-sum-teams]', String(t));
+      setText('[data-sum-discount]', '−' + money(unitDisc * t));
+      setText('[data-sum-subtotal]', money(sub));
+      setText('[data-sum-vat]', money(vat));
+      setText('[data-sum-total]', money(sub + vat));
+    };
+    regForm.addEventListener('change', function (e) {
+      if (e.target.name === 'participation' || e.target.name === 'team_count') updatePrice();
+    });
+
+    // Son adımda girilen bilgilerin özeti
+    var reviewBox = regForm.querySelector('[data-reg-review]');
+    var buildReview = function () {
+      if (!reviewBox) return;
+      var rows = [
+        ['Şirket', 'company'], ['Takım adı', 'team_name'], ['Yetkili', 'contact_name'], ['Telefon', 'contact_phone'],
+        ['E-posta', 'contact_email'], ['Fatura unvanı', 'invoice_title'], ['Vergi dairesi / no', 'tax_office', 'tax_number'],
+        ['Fatura adresi', 'invoice_address', 'invoice_city']
+      ];
+      var dl = document.createElement('dl');
+      rows.forEach(function (r) {
+        var parts = r.slice(1).map(function (n) { var f = regForm.elements[n]; return f ? f.value.trim() : ''; }).filter(Boolean);
+        if (!parts.length) return;
+        var dt = document.createElement('dt'); dt.textContent = r[0];
+        var dd = document.createElement('dd'); dd.textContent = parts.join(' · ');
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      reviewBox.innerHTML = '<h4>Bilgilerinizi kontrol edin</h4>';
+      reviewBox.appendChild(dl);
+      reviewBox.hidden = false;
+    };
+
+    if (regNav) regNav.hidden = false;
+    updatePrice();
+    showStep(Math.min(regMax, regSteps.length));
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = b.getAttribute('data-copy');
+      var done = function () { var t = b.textContent; b.textContent = 'Kopyalandı ✓'; setTimeout(function () { b.textContent = t; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done);
+    });
+  });
 })();

@@ -6,13 +6,15 @@
   RewriteEngine On
 
   # inc/, cache/ ve config dosyalarına doğrudan erişimi engelle
-  RewriteRule ^(inc|cache)(/|$) - [F,L]
+  RewriteRule ^(inc|cache|kayitlar)(/|$) - [F,L]
   RewriteRule ^config\.php$ - [F,L]
   RewriteRule ^(README\.md|\.git) - [F,L]
 
   # Kısa adresler: /kurallar (sondaki / kaldırılır)
   RewriteRule ^kurallar/$ /kurallar [R=301,L]
   RewriteRule ^kurallar$ kurallar.php [L]
+  RewriteRule ^kayit-formu/$ /kayit-formu [R=301,L]
+  RewriteRule ^kayit-formu$ kayit-formu.php [L,QSA]
 </IfModule>
 
 <IfModule mod_headers.c>

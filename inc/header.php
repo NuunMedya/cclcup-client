@@ -12,6 +12,7 @@ $nav = [
     'teams'     => ['takimlar.php', 'Takımlar'],
     'stats'     => ['istatistikler.php', 'İstatistikler'],
     'rules'     => ['kurallar', 'Kurallar'],
+    'register'  => ['kayit-formu', 'Kayıt Ol'],
     'archive'   => [$cfg['archive_url'], 'Arşiv', true],
 ];
 $active = $page['nav'] ?? '';
@@ -54,7 +55,8 @@ $active = $page['nav'] ?? '';
     </button>
     <nav id="site-nav" class="site-nav" aria-label="Ana menü">
       <?php foreach ($nav as $key => $item): $external = !empty($item[2]); ?>
-        <a href="<?= e($item[0]) ?>"<?= $active === $key ? ' class="active" aria-current="page"' : '' ?><?= $external ? ' class="nav-ext" target="_blank" rel="noopener"' : '' ?>><?= e($item[1]) ?><?= $external ? ' <span aria-hidden="true">↗</span>' : '' ?></a>
+        <?php $cls = trim(($active === $key ? 'active ' : '') . ($external ? 'nav-ext ' : '') . ($key === 'register' ? 'nav-cta' : '')); ?>
+        <a href="<?= e($item[0]) ?>"<?= $cls !== '' ? ' class="' . $cls . '"' : '' ?><?= $active === $key ? ' aria-current="page"' : '' ?><?= $external ? ' target="_blank" rel="noopener"' : '' ?>><?= e($item[1]) ?><?= $external ? ' <span aria-hidden="true">↗</span>' : '' ?></a>
       <?php endforeach; ?>
     </nav>
   </div>

@@ -20,6 +20,7 @@ $contact = $cfg['contact'];
         <li><a href="takimlar.php">Takımlar</a></li>
         <li><a href="istatistikler.php">İstatistikler</a></li>
         <li><a href="kurallar">Kurallar</a></li>
+        <li><a href="kayit-formu">Kayıt Formu</a></li>
         <li><a href="<?= e($cfg['archive_url']) ?>" target="_blank" rel="noopener">Arşiv (geçmiş sezonlar) ↗</a></li>
       </ul>
     </div>

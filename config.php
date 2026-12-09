@@ -51,4 +51,29 @@ return [
         'whatsapp'  => $env('CCL_WHATSAPP', ''),
         'address'   => $env('CCL_ADDRESS', 'Ankara'),
     ],
+
+    // Kayıt formu (cclcup.com/kayit-formu)
+    'registration' => [
+        // Takım başına katılım ücreti (KDV hariç, TL) ve KDV oranı (%)
+        'price'          => (int) $env('CCL_KAYIT_UCRET', 95000),
+        'vat_rate'       => (int) $env('CCL_KAYIT_KDV', 20),
+        // Erken kayıt indirimi (%) ve son günü (bu günün sonuna kadar geçerli)
+        'early_discount' => (int) $env('CCL_KAYIT_ERKEN_INDIRIM', 20),
+        'early_deadline' => $env('CCL_KAYIT_ERKEN_SON', '2027-01-20'),
+        // Birden fazla takımla katılımda seçilebilecek en fazla takım sayısı
+        'max_teams'      => (int) $env('CCL_KAYIT_MAKS_TAKIM', 10),
+        // Yeni kayıtların e-postayla bildirileceği adres (boşsa e-posta gönderilmez,
+        // kayıtlar yine de kayitlar/ klasörüne yazılır)
+        'notify_email'   => $env('CCL_KAYIT_EPOSTA', 'info@sportfest.com.tr'),
+        // E-postaların gönderen adresi (alan adınızdaki bir adres olmalı)
+        'from_email'     => $env('CCL_KAYIT_GONDEREN', 'kayit@cclcup.com'),
+        'dir'            => __DIR__ . '/kayitlar',
+        // Ödemenin yapılacağı hesap (boş bırakılanlar gösterilmez)
+        'bank' => [
+            'holder' => $env('CCL_BANKA_HESAP_SAHIBI', ''),
+            'bank'   => $env('CCL_BANKA_ADI', ''),
+            'branch' => $env('CCL_BANKA_SUBE', ''),
+            'iban'   => $env('CCL_BANKA_IBAN', ''),
+        ],
+    ],
 ];
