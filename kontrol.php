@@ -23,6 +23,9 @@ $add('allow_url_fopen', function_exists('curl_init') || ini_get('allow_url_fopen
 $add('mbstring eklentisi', true, function_exists('mb_substr') ? 'var' : 'yok (yedek fonksiyonlar kullanılacak)');
 $cacheDir = __DIR__ . '/cache';
 $add('cache/ klasörü yazılabilir', is_dir($cacheDir) && is_writable($cacheDir), is_dir($cacheDir) ? (is_writable($cacheDir) ? 'evet' : 'HAYIR — chmod 775 cache') : 'klasör YOK');
+$regDir = __DIR__ . '/kayitlar';
+$add('kayitlar/ klasörü yazılabilir (kayıt formu)', is_dir($regDir) && is_writable($regDir), is_dir($regDir) ? (is_writable($regDir) ? 'evet' : 'HAYIR — chmod 775 kayitlar') : 'klasör YOK');
+$add('mail() (kayıt e-postaları)', function_exists('mail'), function_exists('mail') ? 'var' : 'YOK — kayıtlar yalnızca kayitlar/ klasörüne yazılır');
 $add('config.php', is_file(__DIR__ . '/config.php'), is_file(__DIR__ . '/config.php') ? 'var' : 'YOK');
 
 $apiOk = false;
