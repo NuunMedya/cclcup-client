@@ -73,10 +73,10 @@ return [
         'dir'            => __DIR__ . '/kayitlar',
         // Ödemenin yapılacağı hesap (boş bırakılanlar gösterilmez)
         'bank' => [
-            'holder' => $env('CCL_BANKA_HESAP_SAHIBI', ''),
-            'bank'   => $env('CCL_BANKA_ADI', ''),
-            'branch' => $env('CCL_BANKA_SUBE', ''),
-            'iban'   => $env('CCL_BANKA_IBAN', ''),
+            'holder' => $env('CCL_BANKA_HESAP_SAHIBI', 'Nuun Grup Medya Yazılım LTD ŞTİ'),
+            'bank'   => $env('CCL_BANKA_ADI', 'Denizbank'),
+            'branch' => $env('CCL_BANKA_SUBE', 'Ostim Şubesi'),
+            'iban'   => $env('CCL_BANKA_IBAN', 'TR68 0013 4000 0209 0821 7000 01'),
         ],
     ],
 ];
