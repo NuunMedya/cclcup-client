@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/mailer.php';
 /**
  * Kayıt formu (cclcup.com/kayit-formu): ücret hesabı, doğrulama, kaydetme ve e-posta.
  * Ayarlar config.php içindeki 'registration' bölümündedir.
@@ -219,29 +220,9 @@ function reg_store(array $record): bool
     return true;
 }
 
-function reg_mail_header(string $text): string
-{
-    return '=?UTF-8?B?' . base64_encode($text) . '?=';
-}
-
 function reg_send_mail(string $to, string $subject, string $body, string $replyTo = ''): bool
 {
-    if (!function_exists('mail') || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
-        return false;
-    }
-    $from = (string) (reg_config()['from_email'] ?? '');
-    $headers = [
-        'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
-    ];
-    if (filter_var($from, FILTER_VALIDATE_EMAIL)) {
-        $headers[] = 'From: ' . reg_mail_header('CCL CUP Kayıt') . ' <' . $from . '>';
-    }
-    if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
-        $headers[] = 'Reply-To: ' . $replyTo;
-    }
-    return @mail($to, reg_mail_header($subject), $body, implode("\r\n", $headers));
+    return ccl_send_mail($to, $subject, $body, 'CCL CUP Kayıt', (string) (reg_config()['from_email'] ?? ''), $replyTo);
 }
 
 /** Ödeme hesabı satırları (boş olanlar atlanır). */

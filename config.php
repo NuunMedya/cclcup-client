@@ -15,7 +15,7 @@ $env = static function (string $key, $default) {
     return ($value === false || $value === '') ? $default : $value;
 };
 
-return [
+$config = [
     // elitlig-server adresi (sonunda / olmadan)
     'api_base'   => rtrim($env('CCL_API_BASE', 'https://elitlig-api-88a866b7a4da.herokuapp.com'), '/'),
 
@@ -68,8 +68,8 @@ return [
         // Yeni kayıtların e-postayla bildirileceği adres (boşsa e-posta gönderilmez,
         // kayıtlar yine de kayitlar/ klasörüne yazılır)
         'notify_email'   => $env('CCL_KAYIT_EPOSTA', 'info@cclcup.com'),
-        // E-postaların gönderen adresi (alan adınızdaki bir adres olmalı)
-        'from_email'     => $env('CCL_KAYIT_GONDEREN', 'kayit@cclcup.com'),
+        // E-postaların gönderen adresi (SMTP kullanılıyorsa smtp.from / smtp.user geçerlidir)
+        'from_email'     => $env('CCL_KAYIT_GONDEREN', 'info@cclcup.com'),
         'dir'            => __DIR__ . '/kayitlar',
         // Kayıt yönetim sayfası (cclcup.com/kayitlar-yonetim) şifresinin özeti.
         // Şifreyi değiştirmek için: php -r "echo password_hash('YENİ-ŞİFRE', PASSWORD_DEFAULT);"
@@ -83,4 +83,29 @@ return [
             'iban'   => $env('CCL_BANKA_IBAN', 'TR68 0013 4000 0209 0821 7000 01'),
         ],
     ],
+
+    // E-posta gönderimi (SMTP). Sunucu (host) boşsa PHP mail() denenir; paylaşımlı
+    // hostinglerde mail() ile giden e-postalar çoğunlukla ulaşmaz, SMTP önerilir.
+    // Şifreyi bu dosyaya değil, sunucudaki config.local.php dosyasına yazın
+    // (örnek: config.local.example.php).
+    'smtp' => [
+        'host'   => $env('CCL_SMTP_HOST', ''),          // ör. mail.cclcup.com
+        'port'   => (int) $env('CCL_SMTP_PORT', 465),   // 465 (ssl) ya da 587 (tls)
+        'secure' => $env('CCL_SMTP_SECURE', 'ssl'),     // ssl, tls ya da boş
+        'user'   => $env('CCL_SMTP_USER', 'info@cclcup.com'),
+        'pass'   => $env('CCL_SMTP_PASS', ''),
+        'from'   => $env('CCL_SMTP_FROM', ''),          // boşsa kullanıcı adı kullanılır
+        'verify' => $env('CCL_SMTP_VERIFY', '1'),       // sertifika hatasında '0'
+    ],
 ];
+
+// Sunucuya özel ayarlar (şifreler vb.) config.local.php içinde tutulur; bu dosya
+// depoya eklenmez ve tarayıcıdan açılamaz. İçindeki değerler yukarıdakilerin üzerine yazılır.
+if (is_file(__DIR__ . '/config.local.php')) {
+    $local = require __DIR__ . '/config.local.php';
+    if (is_array($local)) {
+        $config = array_replace_recursive($config, $local);
+    }
+}
+
+return $config;

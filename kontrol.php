@@ -25,7 +25,9 @@ $cacheDir = __DIR__ . '/cache';
 $add('cache/ klasörü yazılabilir', is_dir($cacheDir) && is_writable($cacheDir), is_dir($cacheDir) ? (is_writable($cacheDir) ? 'evet' : 'HAYIR — chmod 775 cache') : 'klasör YOK');
 $regDir = __DIR__ . '/kayitlar';
 $add('kayitlar/ klasörü yazılabilir (kayıt formu)', is_dir($regDir) && is_writable($regDir), is_dir($regDir) ? (is_writable($regDir) ? 'evet' : 'HAYIR — chmod 775 kayitlar') : 'klasör YOK');
-$add('mail() (kayıt e-postaları)', function_exists('mail'), function_exists('mail') ? 'var' : 'YOK — kayıtlar yalnızca kayitlar/ klasörüne yazılır');
+$localCfg = is_file(__DIR__ . '/config.local.php') ? (include __DIR__ . '/config.local.php') : array();
+$smtpHost = (is_array($localCfg) && !empty($localCfg['smtp']['host'])) ? $localCfg['smtp']['host'] : getenv('CCL_SMTP_HOST');
+$add('E-posta gönderimi (SMTP)', (bool) $smtpHost, $smtpHost ? 'SMTP: ' . htmlspecialchars($smtpHost) . ' — test için yönetim sayfasındaki "Test e-postası gönder"' : 'SMTP ayarı yok; PHP mail() kullanılacak (e-postalar ulaşmayabilir). config.local.php oluşturun.');
 $add('config.php', is_file(__DIR__ . '/config.php'), is_file(__DIR__ . '/config.php') ? 'var' : 'YOK');
 
 $apiOk = false;

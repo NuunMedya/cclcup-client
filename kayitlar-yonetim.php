@@ -107,6 +107,20 @@ if ($postOk && in_array($_POST['action'] ?? '', ['status', 'note'], true)) {
     exit;
 }
 
+// Test e-postası
+if ($postOk && ($_POST['action'] ?? '') === 'testmail') {
+    $to = trim((string) ($_POST['to'] ?? ''));
+    $ok = reg_send_mail($to, 'CCL CUP test e-postası', "Bu bir test e-postasıdır.\n\nKayıt formu e-postaları bu ayarlarla gönderilecek.\nGönderim yöntemi: "
+        . (ccl_mail_method() === 'smtp' ? 'SMTP (' . ccl_smtp_config()['host'] . ')' : 'PHP mail()') . "\nTarih: " . date('Y-m-d H:i:s'));
+    $_SESSION['adm_flash'] = $ok ? 'Test e-postası ' . $to . ' adresine gönderildi. Gelen kutusunu (ve spam klasörünü) kontrol edin.'
+        : 'Test e-postası gönderilemedi: ' . ccl_mail_error();
+    $_SESSION['adm_flash_err'] = !$ok;
+    header('Location: ' . $self . '?eposta=1', true, 303);
+    exit;
+}
+$flashErr = !empty($_SESSION['adm_flash_err']);
+unset($_SESSION['adm_flash_err']);
+
 $all = reg_all();
 
 // Excel indir
@@ -174,7 +188,22 @@ require __DIR__ . '/inc/header.php';
 </section>
 
 <section class="container section">
-  <?php if ($flash): ?><div class="adm-flash" role="status"><?= e($flash) ?></div><?php endif; ?>
+  <?php if ($flash): ?><div class="adm-flash<?= $flashErr ? ' is-error' : '' ?>" role="status"><?= e($flash) ?></div><?php endif; ?>
+
+  <details class="reg-card adm-mail"<?= isset($_GET['eposta']) ? ' open' : '' ?>>
+    <summary><b>E-posta ayarları</b>
+      <span class="muted">· <?= ccl_mail_method() === 'smtp' ? 'SMTP: ' . e(ccl_smtp_config()['host']) . ':' . (int) ccl_smtp_config()['port'] : 'PHP mail() (SMTP ayarı yok)' ?>
+      · bildirimler: <?= e((string) (reg_config()['notify_email'] ?? '')) ?></span></summary>
+    <?php if (ccl_mail_method() !== 'smtp'): ?>
+      <p class="reg-hint">SMTP ayarı girilmemiş. Paylaşımlı hostinglerde PHP mail() ile gönderilen e-postalar çoğunlukla ulaşmaz.
+        Sunucuda <code>config.local.example.php</code> dosyasını <code>config.local.php</code> adıyla kopyalayıp e-posta hesabınızın SMTP bilgilerini yazın.</p>
+    <?php endif; ?>
+    <form method="post" action="<?= e($self) ?>" class="adm-testmail">
+      <input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="testmail">
+      <input type="email" name="to" required placeholder="Test e-postasının gideceği adres" value="<?= e((string) (reg_config()['notify_email'] ?? '')) ?>" aria-label="Test e-postası adresi">
+      <button class="btn btn-sm" type="submit">Test e-postası gönder</button>
+    </form>
+  </details>
 
   <?php if ($detail): $d = $detail['data']; $p = $detail['pricing']; ?>
     <a class="more" href="<?= e($self) ?>">← Tüm kayıtlar</a>
@@ -224,6 +253,9 @@ require __DIR__ . '/inc/header.php';
             <label class="reg-field"><span>Yönetici notu</span><textarea name="admin_note" rows="3" maxlength="2000"><?= e($detail['admin_note'] ?? '') ?></textarea></label>
             <button class="btn btn-sm" type="submit">Notu kaydet</button>
           </form>
+          <?php foreach (['admin' => 'Bildirim e-postası', 'applicant' => 'Başvurana özet'] as $mk => $ml): $m = $detail['mail'][$mk] ?? null; if (!$m) continue; ?>
+            <p class="reg-hint"><?= e($ml) ?> (<?= e($m['to']) ?>): <?= $m['ok'] ? '<b class="adm-ok">gönderildi</b>' : '<b class="adm-fail">gönderilemedi</b> — ' . e($m['error']) ?></p>
+          <?php endforeach; ?>
           <p class="reg-hint">Kurallar onayı: <?= !empty($d['accept_rules']) ? 'Evet' : 'Hayır' ?> · KVKK onayı: <?= !empty($d['accept_kvkk']) ? 'Evet' : 'Hayır' ?> · IP: <?= e($detail['ip'] ?? '') ?></p>
         </div>
       </div>
