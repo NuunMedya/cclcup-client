@@ -56,6 +56,9 @@ return [
     'registration' => [
         // Takım başına katılım ücreti (KDV hariç, TL) ve KDV oranı (%)
         'price'          => (int) $env('CCL_KAYIT_UCRET', 95000),
+        // Birden fazla takımla katılımda takım başı ücret (KDV hariç, TL);
+        // erken kayıt indirimi bunun üzerine ayrıca uygulanır
+        'multi_price'    => (int) $env('CCL_KAYIT_COKLU_UCRET', 90000),
         'vat_rate'       => (int) $env('CCL_KAYIT_KDV', 20),
         // Erken kayıt indirimi (%) ve son günü (bu günün sonuna kadar geçerli)
         'early_discount' => (int) $env('CCL_KAYIT_ERKEN_INDIRIM', 20),

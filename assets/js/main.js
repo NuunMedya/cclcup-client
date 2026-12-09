@@ -390,7 +390,8 @@
     });
 
     // Ücret
-    var price = parseFloat(regForm.getAttribute('data-price')) || 0;
+    var priceSingle = parseFloat(regForm.getAttribute('data-price')) || 0;
+    var priceMulti = parseFloat(regForm.getAttribute('data-price-multi')) || priceSingle;
     var disc = parseFloat(regForm.getAttribute('data-discount')) || 0;
     var vatRate = parseFloat(regForm.getAttribute('data-vat')) || 0;
     var countWrap = regForm.querySelector('[data-team-count]');
@@ -407,10 +408,12 @@
     var updatePrice = function () {
       var t = teams();
       if (countWrap) countWrap.hidden = t === 1 && !regForm.querySelector('input[name=participation][value=multi]').checked;
+      var price = t > 1 ? priceMulti : priceSingle;
       var unitDisc = Math.round(price * disc) / 100;
       var sub = (price - unitDisc) * t;
       var vat = Math.round(sub * vatRate) / 100;
       setText('[data-sum-teams]', String(t));
+      setText('[data-sum-unit]', money(price) + ' + KDV');
       setText('[data-sum-discount]', '−' + money(unitDisc * t));
       setText('[data-sum-subtotal]', money(sub));
       setText('[data-sum-vat]', money(vat));

@@ -46,7 +46,8 @@ function reg_pricing(int $teams, ?int $now = null): array
 {
     $rc = reg_config();
     $teams = max(1, $teams);
-    $price = (float) ($rc['price'] ?? 0);
+    $single = (float) ($rc['price'] ?? 0);
+    $price = $teams > 1 ? (float) ($rc['multi_price'] ?? $single) : $single;
     $vatRate = (float) ($rc['vat_rate'] ?? 20);
     $early = reg_is_early($now);
     $discountRate = $early ? (float) ($rc['early_discount'] ?? 0) : 0.0;
@@ -59,6 +60,7 @@ function reg_pricing(int $teams, ?int $now = null): array
     return [
         'teams' => $teams,
         'early' => $early,
+        'single_price' => $single,
         'unit_price' => $price,
         'discount_rate' => $discountRate,
         'unit_discount' => $unitDiscount,

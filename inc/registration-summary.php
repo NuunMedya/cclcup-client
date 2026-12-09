@@ -3,7 +3,7 @@
 ?>
 <dl class="reg-sum">
   <div><dt>Takım sayısı</dt><dd data-sum-teams><?= (int) $pricing['teams'] ?></dd></div>
-  <div><dt>Takım başı ücret</dt><dd><?= e(reg_money($pricing['unit_price'])) ?> + KDV</dd></div>
+  <div><dt>Takım başı ücret</dt><dd data-sum-unit><?= e(reg_money($pricing['unit_price'])) ?> + KDV</dd></div>
   <?php if ($pricing['early']): ?>
     <div class="reg-sum-disc"><dt>Erken kayıt indirimi (%<?= (int) $pricing['discount_rate'] ?>)</dt><dd data-sum-discount>−<?= e(reg_money($pricing['discount_total'])) ?></dd></div>
   <?php endif; ?>

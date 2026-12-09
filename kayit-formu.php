@@ -75,6 +75,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 $done = isset($_GET['tamam']) ? ($_SESSION['reg_done'] ?? null) : null;
 $pricing = $done ? $done['pricing'] : reg_pricing($data['participation'] === 'multi' ? (int) $data['team_count'] : 1);
 $single = reg_pricing(1);
+$multi = reg_pricing(2);
 $bank = reg_bank_lines();
 $deadlineLabel = reg_early_deadline_label();
 $isEarly = reg_is_early();
@@ -117,7 +118,8 @@ $steps = [1 => 'Şirket & Yetkili', 2 => 'Kurallar', 3 => 'Fatura', 4 => 'Ödeme
         <div class="reg-early">
           <span class="reg-early-tag">Erken kayıt</span>
           <span><b><?= e($deadlineLabel) ?></b> tarihine kadar <b>%<?= (int) $single['discount_rate'] ?> indirim</b>: takım başı
-            <s><?= e(reg_money($single['unit_price'])) ?></s> <b><?= e(reg_money($single['unit_net'])) ?> + KDV</b></span>
+            <s><?= e(reg_money($single['unit_price'])) ?></s> <b><?= e(reg_money($single['unit_net'])) ?> + KDV</b>
+            · birden fazla takımda <s><?= e(reg_money($multi['unit_price'])) ?></s> <b><?= e(reg_money($multi['unit_net'])) ?> + KDV</b></span>
         </div>
       <?php endif; ?>
     <?php endif; ?>
@@ -179,7 +181,7 @@ $steps = [1 => 'Şirket & Yetkili', 2 => 'Kurallar', 3 => 'Fatura', 4 => 'Ödeme
   </ol>
 
   <form class="reg-form" method="post" action="kayit-formu" novalidate data-reg-form data-start="<?= (int) $startStep ?>"
-        data-price="<?= e((string) $single['unit_price']) ?>" data-discount="<?= e((string) $single['discount_rate']) ?>"
+        data-price="<?= e((string) $single['unit_price']) ?>" data-price-multi="<?= e((string) $multi['unit_price']) ?>" data-discount="<?= e((string) $single['discount_rate']) ?>"
         data-vat="<?= e((string) $single['vat_rate']) ?>">
     <input type="hidden" name="csrf" value="<?= e($_SESSION['reg_csrf']) ?>">
     <div class="reg-hp" aria-hidden="true"><label>Web sitesi <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -317,14 +319,14 @@ $steps = [1 => 'Şirket & Yetkili', 2 => 'Kurallar', 3 => 'Fatura', 4 => 'Ödeme
           <input type="radio" name="participation" value="single"<?= $data['participation'] !== 'multi' ? ' checked' : '' ?>>
           <span class="reg-option-body">
             <b>Tek takım katılıyoruz</b>
-            <small>1 takım · <?= e(reg_money($single['unit_net'])) ?> + KDV</small>
+            <small>1 takım · <?php if ($single['early']): ?><s><?= e(reg_money($single['unit_price'])) ?></s> <?php endif; ?><?= e(reg_money($single['unit_net'])) ?> + KDV</small>
           </span>
         </label>
         <label class="reg-option">
           <input type="radio" name="participation" value="multi"<?= $data['participation'] === 'multi' ? ' checked' : '' ?>>
           <span class="reg-option-body">
             <b>Birden fazla takımla katılıyoruz</b>
-            <small>Her takım için <?= e(reg_money($single['unit_net'])) ?> + KDV</small>
+            <small>Takım başı <?php if ($multi['early']): ?><s><?= e(reg_money($multi['unit_price'])) ?></s> <?php endif; ?><?= e(reg_money($multi['unit_net'])) ?> + KDV</small>
           </span>
         </label>
       </div>
@@ -343,7 +345,7 @@ $steps = [1 => 'Şirket & Yetkili', 2 => 'Kurallar', 3 => 'Fatura', 4 => 'Ödeme
           <h3>Ödenecek tutar</h3>
           <?php include __DIR__ . '/inc/registration-summary.php'; ?>
           <?php if ($isEarly): ?>
-            <p class="reg-hint">Erken kayıt indirimi <b><?= e($deadlineLabel) ?></b> sonuna kadar yapılan kayıtlarda geçerlidir. Sonrasında takım başı ücret <?= e(reg_money($single['unit_price'])) ?> + KDV'dir.</p>
+            <p class="reg-hint">Erken kayıt indirimi <b><?= e($deadlineLabel) ?></b> sonuna kadar yapılan kayıtlarda geçerlidir. Sonrasında takım başı ücret tek takımda <?= e(reg_money($single['unit_price'])) ?>, birden fazla takımda <?= e(reg_money($multi['unit_price'])) ?> + KDV'dir.</p>
           <?php endif; ?>
         </div>
         <div class="reg-box">
