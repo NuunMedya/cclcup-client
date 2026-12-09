@@ -45,8 +45,8 @@ $config = [
 
     // İletişim / sosyal medya (boş bırakılanlar gösterilmez)
     'contact' => [
-        'phone'     => $env('CCL_PHONE', ''),
-        'email'     => $env('CCL_EMAIL', ''),
+        'phone'     => $env('CCL_PHONE', '0535 935 25 50'),
+        'email'     => $env('CCL_EMAIL', 'info@cclcup.com'),
         'instagram' => $env('CCL_INSTAGRAM', ''),
         'whatsapp'  => $env('CCL_WHATSAPP', ''),
         'address'   => $env('CCL_ADDRESS', 'Ankara'),

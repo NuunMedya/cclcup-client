@@ -457,4 +457,30 @@
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(done);
     });
   });
+  // İletişim formu: gönderirken eksik alanı göster
+  var ctForm = document.querySelector('[data-ct-form]');
+  if (ctForm) {
+    ctForm.addEventListener('submit', function (e) {
+      var fields = ctForm.querySelectorAll('input, select, textarea');
+      for (var i = 0; i < fields.length; i++) {
+        if (fields[i].name !== 'website' && !fields[i].checkValidity()) {
+          e.preventDefault();
+          (fields[i].closest('.reg-check') || fields[i]).classList.add('is-invalid');
+          fields[i].reportValidity();
+          fields[i].focus();
+          return;
+        }
+      }
+      var btn = ctForm.querySelector('[type=submit]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Gönderiliyor…'; }
+    });
+    ctForm.addEventListener('input', function (e) {
+      e.target.classList.remove('is-invalid');
+      e.target.removeAttribute('aria-invalid');
+      var c = e.target.closest('.reg-check');
+      if (c) c.classList.remove('is-invalid', 'has-error');
+      var errEl = document.getElementById('err-' + e.target.name);
+      if (errEl) errEl.hidden = true;
+    });
+  }
 })();

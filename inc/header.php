@@ -12,6 +12,7 @@ $nav = [
     'teams'     => ['takimlar.php', 'Takımlar'],
     'stats'     => ['istatistikler.php', 'İstatistikler'],
     'rules'     => ['kurallar', 'Kurallar'],
+    'contact'   => ['iletisim', 'İletişim'],
     'register'  => ['kayit-formu', 'Kayıt Ol'],
     'archive'   => [$cfg['archive_url'], 'Arşiv', true],
 ];

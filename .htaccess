@@ -16,6 +16,8 @@
   RewriteRule ^kayit-formu/$ /kayit-formu [R=301,L]
   RewriteRule ^kayit-formu$ kayit-formu.php [L,QSA]
   RewriteRule ^kayitlar-yonetim$ kayitlar-yonetim.php [L,QSA]
+  RewriteRule ^iletisim/$ /iletisim [R=301,L]
+  RewriteRule ^iletisim$ iletisim.php [L,QSA]
 </IfModule>
 
 <IfModule mod_headers.c>

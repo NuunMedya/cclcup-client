@@ -6,6 +6,7 @@
  */
 require __DIR__ . '/inc/bootstrap.php';
 require_once __DIR__ . '/inc/registration.php';
+require_once __DIR__ . '/inc/contact.php';
 
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
@@ -122,6 +123,8 @@ $flashErr = !empty($_SESSION['adm_flash_err']);
 unset($_SESSION['adm_flash_err']);
 
 $all = reg_all();
+$messages = contact_all();
+$section = qs('bolum') === 'mesajlar' ? 'messages' : 'registrations';
 
 // Excel indir
 if (isset($_GET['indir'])) {
@@ -180,6 +183,10 @@ require __DIR__ . '/inc/header.php';
       <span class="eyebrow">CCL CUP</span>
       <h1>Kayıt Yönetimi</h1>
     </div>
+    <nav class="adm-tabs adm-sections" aria-label="Bölümler">
+      <a href="<?= e($self) ?>"<?= $section === 'registrations' ? ' class="active"' : '' ?>>Kayıtlar <span><?= count($all) ?></span></a>
+      <a href="<?= e($self) ?>?bolum=mesajlar"<?= $section === 'messages' ? ' class="active"' : '' ?>>Mesajlar <span><?= count($messages) ?></span></a>
+    </nav>
     <div class="adm-head-actions">
       <a class="btn btn-ghost btn-sm" href="<?= e($self) ?>?indir=1">Excel olarak indir</a>
       <form method="post" action="<?= e($self) ?>"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="logout"><button class="btn btn-ghost btn-sm" type="submit">Çıkış</button></form>
@@ -205,7 +212,29 @@ require __DIR__ . '/inc/header.php';
     </form>
   </details>
 
-  <?php if ($detail): $d = $detail['data']; $p = $detail['pricing']; ?>
+  <?php if ($section === 'messages'): ?>
+    <?php if (!$messages): ?>
+      <div class="empty-state">Henüz mesaj yok. İletişim formundan gelen mesajlar burada listelenir.</div>
+    <?php else: ?>
+      <div class="adm-msgs">
+        <?php foreach ($messages as $i => $m): $md = $m['data']; ?>
+          <details class="reg-card adm-msg"<?= $i === 0 ? ' open' : '' ?>>
+            <summary>
+              <span class="adm-msg-topic"><?= e(CONTACT_TOPICS[$md['topic']] ?? $md['topic']) ?></span>
+              <b><?= e($md['name']) ?></b><?php if ($md['company'] !== ''): ?> <span class="muted">· <?= e($md['company']) ?></span><?php endif; ?>
+              <time class="muted"><?= e(substr($m['created_at'], 0, 16)) ?></time>
+            </summary>
+            <p class="adm-msg-body"><?= nl2br(e($md['message'])) ?></p>
+            <p class="adm-msg-meta">
+              <a class="btn btn-sm" href="mailto:<?= e($md['email']) ?>?subject=<?= rawurlencode('Re: CCL CUP — ' . (CONTACT_TOPICS[$md['topic']] ?? '')) ?>">Yanıtla: <?= e($md['email']) ?></a>
+              <?php if ($md['phone'] !== ''): ?><a class="btn btn-ghost btn-sm" href="tel:<?= e(preg_replace('/[^0-9+]/', '', $md['phone'])) ?>">Ara: <?= e($md['phone']) ?></a><?php endif; ?>
+              <span class="reg-hint">E-posta bildirimi: <?= !empty($m['mail']['ok']) ? '<b class="adm-ok">gönderildi</b>' : '<b class="adm-fail">gönderilemedi</b>' . (!empty($m['mail']['error']) ? ' — ' . e($m['mail']['error']) : '') ?></span>
+            </p>
+          </details>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  <?php elseif ($detail): $d = $detail['data']; $p = $detail['pricing']; ?>
     <a class="more" href="<?= e($self) ?>">← Tüm kayıtlar</a>
     <div class="reg-card adm-detail">
       <header class="adm-detail-head">

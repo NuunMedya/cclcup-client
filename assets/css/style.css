@@ -1726,3 +1726,29 @@ fieldset.reg-card { min-inline-size: 0; }
 .adm-testmail input { flex: 1 1 260px; font: inherit; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); }
 .adm-ok { color: var(--green); }
 .adm-fail { color: var(--red); }
+
+/* ---------- İletişim ---------- */
+.ct-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.ct-card { display: flex; flex-direction: column; gap: 2px; padding: 22px 24px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); transition: transform .15s, border-color .15s; }
+.ct-card:hover { transform: translateY(-2px); border-color: var(--gold); color: var(--text); }
+.ct-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--navy-800); font-size: 1.3rem; margin-bottom: 10px; }
+.ct-card small { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ct-card b { font-family: var(--display); font-size: 1.7rem; line-height: 1.1; word-break: break-word; }
+.ct-card em { font-style: normal; font-size: .85rem; color: var(--accent); font-weight: 600; margin-top: 4px; }
+.ct-form .reg-legend { margin: 0; }
+.ct-form .reg-check { margin-top: 16px; }
+.ct-note a { color: var(--accent); font-weight: 600; }
+.reg-field select { appearance: auto; }
+.adm-sections { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .15); }
+.adm-sections a { color: rgba(255, 255, 255, .8); }
+.adm-sections a.active { background: var(--gold); color: var(--navy-900); }
+.adm-sections a.active span { color: var(--navy-900); }
+.adm-msgs { display: grid; gap: 12px; }
+.adm-msg { padding: 16px 20px; margin: 0; }
+.adm-msg summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.adm-msg summary time { margin-left: auto; font-size: .85rem; }
+.adm-msg-topic { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); }
+.adm-msg-body { margin: 14px 0; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); color: var(--text); line-height: 1.6; white-space: normal; }
+.adm-msg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+.adm-msg-meta .reg-hint { margin: 0; }
+.reg-nav .btn { white-space: nowrap; }
