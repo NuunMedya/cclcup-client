@@ -45,6 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             'user_agent' => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 250),
             'data' => $data,
             'pricing' => $pricing,
+            'status' => 'bekliyor',
         ];
         $stored = reg_store($record);
         $notified = false;

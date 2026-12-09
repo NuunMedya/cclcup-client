@@ -67,10 +67,14 @@ return [
         'max_teams'      => (int) $env('CCL_KAYIT_MAKS_TAKIM', 10),
         // Yeni kayıtların e-postayla bildirileceği adres (boşsa e-posta gönderilmez,
         // kayıtlar yine de kayitlar/ klasörüne yazılır)
-        'notify_email'   => $env('CCL_KAYIT_EPOSTA', 'info@sportfest.com.tr'),
+        'notify_email'   => $env('CCL_KAYIT_EPOSTA', 'info@cclcup.com'),
         // E-postaların gönderen adresi (alan adınızdaki bir adres olmalı)
         'from_email'     => $env('CCL_KAYIT_GONDEREN', 'kayit@cclcup.com'),
         'dir'            => __DIR__ . '/kayitlar',
+        // Kayıt yönetim sayfası (cclcup.com/kayitlar-yonetim) şifresinin özeti.
+        // Şifreyi değiştirmek için: php -r "echo password_hash('YENİ-ŞİFRE', PASSWORD_DEFAULT);"
+        // çıktısını buraya ya da CCL_YONETIM_SIFRE_HASH ortam değişkenine yazın.
+        'admin_password_hash' => $env('CCL_YONETIM_SIFRE_HASH', '$2y$10$Iq1ViBtqzvG6RXG64pwEtOBUNLQdkoH3l3NNefB8m6Q4Gqr2XPxHe'),
         // Ödemenin yapılacağı hesap (boş bırakılanlar gösterilmez)
         'bank' => [
             'holder' => $env('CCL_BANKA_HESAP_SAHIBI', 'Nuun Grup Medya Yazılım LTD ŞTİ'),

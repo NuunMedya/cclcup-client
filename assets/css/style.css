@@ -1676,3 +1676,45 @@ fieldset.reg-card { min-inline-size: 0; }
   .reg-option input:checked + .reg-option-body { box-shadow: 0 0 0 3px rgba(245, 181, 27, .15); }
   .reg-steps .is-current span, .reg-legend span { border-color: var(--gold); }
 }
+
+/* ---------- Kayıt yönetimi ---------- */
+.adm-login-wrap { max-width: 440px; padding-bottom: 48px; }
+.adm-login { display: grid; gap: 14px; }
+.adm-login h1 { font-size: 2rem; }
+.adm-login p { margin: 0; }
+.adm-head { background: linear-gradient(180deg, #10204d, #060b1f); color: #fff; padding: 28px 0 24px; }
+.adm-head-inner { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.adm-head h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.adm-head .eyebrow { margin-bottom: 4px; }
+.adm-head-actions { display: flex; gap: 8px; }
+.adm-head-actions form { margin: 0; }
+.adm-flash { margin-bottom: 14px; padding: 10px 16px; border-radius: 12px; background: rgba(31, 191, 117, .12); border: 1px solid rgba(31, 191, 117, .4); color: var(--text); font-weight: 600; }
+.adm-stats { display: grid; gap: 12px; margin-bottom: 18px; }
+.adm-stats .tile b { font-family: var(--display); font-size: 1.8rem; line-height: 1.05; }
+.adm-stats .tile span { font-size: .78rem; color: var(--muted); }
+.adm-filters { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.adm-tabs { display: flex; gap: 4px; flex-wrap: wrap; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; }
+.adm-tabs a { padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: .86rem; color: var(--text-2); }
+.adm-tabs a span { font-size: .75rem; color: var(--muted); margin-left: 2px; }
+.adm-tabs a.active { background: var(--navy-800); color: #fff; }
+.adm-tabs a.active span { color: var(--gold); }
+.adm-search { flex: 0 1 320px; font: inherit; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); }
+.adm-table td { vertical-align: top; }
+.adm-table td small { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.adm-table td small a:hover { color: var(--accent); }
+.adm-ref { font-family: var(--display); font-weight: 700; font-size: 1rem; color: var(--accent); }
+.adm-cancelled td { opacity: .5; }
+.adm-status-form { margin: 0; }
+.adm-status-form select { font: inherit; font-size: .85rem; padding: 6px 10px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; }
+.adm-status { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .8rem; }
+.adm-bekliyor { background: rgba(244, 165, 28, .16); color: #9a6200; }
+.adm-odendi { background: rgba(31, 191, 117, .15); color: #0e7a48; }
+.adm-iptal { background: rgba(229, 56, 59, .12); color: var(--red); }
+@media (prefers-color-scheme: dark) { .adm-bekliyor { color: var(--amber); } .adm-odendi { color: var(--green); } }
+.adm-detail { margin-top: 12px; }
+.adm-detail-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.adm-detail-head .eyebrow { color: var(--accent); margin-bottom: 4px; }
+.adm-detail-head p { margin: 6px 0 0; }
+.adm-detail-status { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.adm-note { display: grid; gap: 10px; justify-items: start; }
+.adm-note .reg-field { width: 100%; }

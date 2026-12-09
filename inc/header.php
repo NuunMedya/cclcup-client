@@ -23,6 +23,7 @@ $active = $page['nav'] ?? '';
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($pageTitle) ?></title>
   <meta name="description" content="<?= e($description) ?>">
+  <?php if (!empty($page['noindex'])): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
   <meta name="theme-color" content="#0a1230">
   <?php if (!empty($page['refresh'])): ?><meta http-equiv="refresh" content="<?= (int) $page['refresh'] ?>"><?php endif; ?>
   <meta property="og:title" content="<?= e($pageTitle) ?>">

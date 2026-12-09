@@ -310,3 +310,70 @@ function reg_mail_body(array $record, bool $forApplicant): string
     $lines[] = 'CCL CUP · ' . ccl_config()['site_url'];
     return implode("\n", $lines);
 }
+
+/* ---------- Yönetim sayfası (kayitlar-yonetim) ---------- */
+
+const REG_STATUSES = ['bekliyor' => 'Ödeme bekleniyor', 'odendi' => 'Ödendi', 'iptal' => 'İptal'];
+
+function reg_valid_ref(string $ref): bool
+{
+    return (bool) preg_match('/^CCL-\d{6}-[0-9A-F]{5}$/', $ref);
+}
+
+function reg_load(string $ref): ?array
+{
+    if (!reg_valid_ref($ref)) {
+        return null;
+    }
+    $file = reg_config()['dir'] . '/' . $ref . '.json';
+    $json = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+    if (!is_array($json) || empty($json['data'])) {
+        return null;
+    }
+    $json['status'] = isset(REG_STATUSES[$json['status'] ?? '']) ? $json['status'] : 'bekliyor';
+    return $json;
+}
+
+function reg_save(array $record): bool
+{
+    if (!reg_valid_ref((string) ($record['reference'] ?? ''))) {
+        return false;
+    }
+    $json = json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    return $json !== false && @file_put_contents(reg_config()['dir'] . '/' . $record['reference'] . '.json', $json, LOCK_EX) !== false;
+}
+
+/** Tüm kayıtlar, en yeni önce. */
+function reg_all(): array
+{
+    $out = [];
+    foreach (glob(reg_config()['dir'] . '/CCL-*.json') ?: [] as $file) {
+        $r = reg_load(basename($file, '.json'));
+        if ($r) $out[] = $r;
+    }
+    usort($out, static function ($a, $b) {
+        return strcmp((string) $b['created_at'], (string) $a['created_at']);
+    });
+    return $out;
+}
+
+/** Kayıtları Excel'de açılan CSV olarak indirir. */
+function reg_export_csv(array $records): void
+{
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="cclcup-kayitlar-' . date('Y-m-d') . '.csv"');
+    $fh = fopen('php://output', 'wb');
+    fwrite($fh, "\xEF\xBB\xBF");
+    fputcsv($fh, ['Kayıt No', 'Tarih', 'Durum', 'Ödeme tarihi', 'Şirket', 'Takım adı', 'Yetkili', 'Görevi', 'Telefon', 'E-posta',
+        'Fatura unvanı', 'Vergi dairesi', 'Vergi/TC no', 'Fatura adresi', 'İl/İlçe', 'E-fatura e-postası',
+        'Takım sayısı', 'Erken kayıt', 'Takım başı (KDV hariç)', 'KDV hariç', 'KDV', 'Toplam', 'Not', 'Yönetici notu'], ';');
+    foreach ($records as $r) {
+        $d = $r['data'];
+        $p = $r['pricing'];
+        fputcsv($fh, [$r['reference'], $r['created_at'], REG_STATUSES[$r['status']], $r['paid_at'] ?? '', $d['company'], $d['team_name'],
+            $d['contact_name'], $d['contact_title'], $d['contact_phone'], $d['contact_email'], $d['invoice_title'], $d['tax_office'],
+            $d['tax_number'], $d['invoice_address'], $d['invoice_city'], $d['invoice_email'], $p['teams'], $p['early'] ? 'Evet' : 'Hayır',
+            $p['unit_net'], $p['subtotal'], $p['vat'], $p['total'], $d['note'], $r['admin_note'] ?? ''], ';');
+    }
+    fclose($fh);
+}
